@@ -24,20 +24,7 @@ public class Project_Zenshin : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[] { });
 
 		PublicIncludePaths.AddRange(new string[] {
-			"Project_Zenshin",
-			"Project_Zenshin/Variant_Platforming",
-			"Project_Zenshin/Variant_Platforming/Animation",
-			"Project_Zenshin/Variant_Combat",
-			"Project_Zenshin/Variant_Combat/AI",
-			"Project_Zenshin/Variant_Combat/Animation",
-			"Project_Zenshin/Variant_Combat/Gameplay",
-			"Project_Zenshin/Variant_Combat/Interfaces",
-			"Project_Zenshin/Variant_Combat/UI",
-			"Project_Zenshin/Variant_SideScrolling",
-			"Project_Zenshin/Variant_SideScrolling/AI",
-			"Project_Zenshin/Variant_SideScrolling/Gameplay",
-			"Project_Zenshin/Variant_SideScrolling/Interfaces",
-			"Project_Zenshin/Variant_SideScrolling/UI"
+			"Project_Zenshin"
 		});
 
 		// Uncomment if you are using Slate UI
