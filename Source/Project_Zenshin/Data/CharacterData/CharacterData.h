@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "GameplayTagContainer.h"
 #include "CharacterData.generated.h"
 
 /**
@@ -28,6 +29,6 @@ public:
 	float Defense;
 	
 	UPROPERTY(EditDefaultsOnly)
-	float Element;
+	FGameplayTag 
 	
 };
