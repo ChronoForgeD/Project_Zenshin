@@ -28,7 +28,4 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	float Defense;
 	
-	UPROPERTY(EditDefaultsOnly)
-	FGameplayTag 
-	
 };
