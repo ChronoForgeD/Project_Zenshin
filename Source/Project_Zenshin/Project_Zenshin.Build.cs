@@ -18,6 +18,7 @@ public class Project_Zenshin : ModuleRules
 			"StateTreeModule",
 			"GameplayStateTreeModule",
 			"UMG",
+			"GameplayTags",
 			"Slate"
 		});
 
