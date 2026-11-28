@@ -8,6 +8,8 @@
 
 class UCharacterData;
 class UStatsComponent;
+class USpringArmComponent;
+class UCameraComponent;
 
 UCLASS()
 class PROJECT_ZENSHIN_API ACharacterBase : public ACharacter
@@ -27,6 +29,12 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Stats")
 	TObjectPtr<UStatsComponent> StatsComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Camera")
+	TObjectPtr<USpringArmComponent> SpringArmComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Camera")
+	TObjectPtr<UCameraComponent> CameraComponent;
 
 public:
 	// Called every frame
