@@ -3,14 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "UObject/Object.h"
+#include "GameFramework/PlayerController.h"
 #include "CharacterControllerBase.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class PROJECT_ZENSHIN_API UCharacterControllerBase : public UObject
+class PROJECT_ZENSHIN_API ACharacterControllerBase : public APlayerController
 {
 	GENERATED_BODY()
 	

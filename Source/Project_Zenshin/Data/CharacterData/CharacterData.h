@@ -11,21 +11,25 @@
  * 
  */
 UCLASS()
-class PROJECT_ZENSHIN_API UCharacterData : public UDataAsset
+class PROJECT_ZENSHIN_API UCharacterData : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 	
 public:
 	
-	FString CharacterName;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character")
+	FText CharacterName;
 	
-	UPROPERTY(EditDefaultsOnly)
-	float Health;
+	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Stats", meta = (ClampMin = "0.f"))
+	float MaxHealth = 100.f;
 	
-	UPROPERTY(EditDefaultsOnly)
-	float Attack;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Stats")
+	float Attack = 10.f;
 	
-	UPROPERTY(EditDefaultsOnly)
-	float Defense;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Stats")
+	float Defense = 10.f;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character", meta = (Categories = "Element"))
+	FGameplayTag Element;
 	
 };

@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "CharacterBase.generated.h"
 
+class UCharacterData;
+
 UCLASS()
 class PROJECT_ZENSHIN_API ACharacterBase : public ACharacter
 {
@@ -20,7 +22,7 @@ protected:
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character|Data")
-	TObjectPtr<UDataAsset> CharacterData;
+	TObjectPtr<UCharacterData> CharacterData;
 
 public:
 	// Called every frame
