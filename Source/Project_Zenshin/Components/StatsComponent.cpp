@@ -24,8 +24,8 @@ void UStatsComponent::InitializeCharacterData(UCharacterData* NewCharacterData)
 	}
 	CharacterData = NewCharacterData;
 	CurrentHealth = NewCharacterData->MaxHealth;
-	OnCharacterHealthChanged.Broadcast(CurrentHealth, GetMaxHealth());
 	bIsDead = false;
+	OnCharacterHealthChanged.Broadcast(CurrentHealth, GetMaxHealth());
 }
 
 void UStatsComponent::ApplyDamage(float Amount)

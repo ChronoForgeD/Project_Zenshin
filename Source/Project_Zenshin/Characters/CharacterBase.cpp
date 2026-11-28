@@ -18,6 +18,20 @@ void ACharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	if (!StatsComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: StatsComponent is null"), *GetNameSafe(this));
+		return;
+	}
+	
+	if (!CharacterData)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: CharacterData is null"), *GetNameSafe(this));
+		return;
+	}
+	
+	StatsComponent->InitializeCharacterData(CharacterData);
+	
 }
 
 // Called every frame
