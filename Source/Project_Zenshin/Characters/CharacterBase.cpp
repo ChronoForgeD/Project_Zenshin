@@ -24,6 +24,16 @@ ACharacterBase::ACharacterBase()
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 500.f, 0.f);
 }
 
+void ACharacterBase::SetCharacterData(UCharacterData* NewData)
+{
+	if (NewData == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: SetCharacterData got null data"), *GetName());
+		return;
+	}
+	CharacterData = NewData;
+}
+
 // Called when the game starts or when spawned
 void ACharacterBase::BeginPlay()
 {
@@ -43,6 +53,14 @@ void ACharacterBase::BeginPlay()
 	
 	StatsComponent->InitializeCharacterData(CharacterData);
 	
+}
+
+void ACharacterBase::OnSwappedIn_Implementation()
+{
+}
+
+void ACharacterBase::OnSwappedOut_Implementation()
+{
 }
 
 // Called every frame

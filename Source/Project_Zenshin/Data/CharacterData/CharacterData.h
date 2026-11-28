@@ -7,6 +7,7 @@
 #include "GameplayTagContainer.h"
 #include "CharacterData.generated.h"
 
+class ACharacterBase;
 /**
  * 
  */
@@ -31,5 +32,8 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character", meta = (Categories = "Element"))
 	FGameplayTag Element;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character")
+	TSubclassOf<ACharacterBase> CharacterClass;
 	
 };

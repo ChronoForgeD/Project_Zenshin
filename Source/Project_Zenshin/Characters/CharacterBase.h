@@ -19,6 +19,8 @@ class PROJECT_ZENSHIN_API ACharacterBase : public ACharacter
 public:
 	// Sets default values for this character's properties
 	ACharacterBase();
+	
+	void SetCharacterData(UCharacterData* NewData);
 
 protected:
 	// Called when the game starts or when spawned
@@ -36,6 +38,12 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Camera")
 	TObjectPtr<UCameraComponent> CameraComponent;
 
+	UFUNCTION(BlueprintNativeEvent, Category = "Character")
+	void OnSwappedIn();
+	
+	UFUNCTION(BlueprintNativeEvent, Category = "Character")
+	void OnSwappedOut();
+	
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
