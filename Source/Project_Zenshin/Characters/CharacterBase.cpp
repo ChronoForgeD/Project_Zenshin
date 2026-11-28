@@ -1,14 +1,16 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
-#include "Data/CharacterData/CharacterData.h"
 #include "CharacterBase.h"
-
+#include "Data/CharacterData/CharacterData.h"
+#include "Components/StatsComponent.h"
 
 // Sets default values
 ACharacterBase::ACharacterBase()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = false;
+	StatsComponent = CreateDefaultSubobject<UStatsComponent>(TEXT("StatsComponent"));
+	
 }
 
 // Called when the game starts or when spawned

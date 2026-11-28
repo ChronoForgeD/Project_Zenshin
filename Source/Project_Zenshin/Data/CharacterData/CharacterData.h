@@ -20,7 +20,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character")
 	FText CharacterName;
 	
-	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Stats", meta = (ClampMin = "0.f"))
+	UPROPERTY( EditDefaultsOnly, BlueprintReadOnly, Category = "Stats", meta = (ClampMin = 0.0f))
 	float MaxHealth = 100.f;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Stats")

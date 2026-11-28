@@ -7,6 +7,7 @@
 #include "CharacterBase.generated.h"
 
 class UCharacterData;
+class UStatsComponent;
 
 UCLASS()
 class PROJECT_ZENSHIN_API ACharacterBase : public ACharacter
@@ -23,6 +24,9 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character|Data")
 	TObjectPtr<UCharacterData> CharacterData;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Stats")
+	TObjectPtr<UStatsComponent> StatsComponent;
 
 public:
 	// Called every frame
