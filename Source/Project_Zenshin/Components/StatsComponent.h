@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Data/Combat/DamageTypes.h"
 #include "StatsComponent.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCharacterHealthChanged, float, CurrentHealth, float, MaxHealth);
@@ -24,7 +25,7 @@ public:
 	void InitializeCharacterData(UCharacterData* NewCharacterData);
 	
 	UFUNCTION(BlueprintCallable, Category = "Stats")
-	void ApplyDamage(float Amount);
+	bool ApplyDamage(const FDamageInfo& DamageInfo);
 	
 	UFUNCTION(BlueprintPure, Category = "Stats")
 	float GetCurrentHealth() const;

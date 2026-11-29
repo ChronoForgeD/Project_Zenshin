@@ -28,14 +28,14 @@ void UStatsComponent::InitializeCharacterData(UCharacterData* NewCharacterData)
 	OnCharacterHealthChanged.Broadcast(CurrentHealth, GetMaxHealth());
 }
 
-void UStatsComponent::ApplyDamage(float Amount)
+bool UStatsComponent::ApplyDamage(const FDamageInfo& DamageInfo)
 {
-	if (bIsDead || Amount <= 0.f)
+	if (bIsDead || DamageInfo.DamageAmount <= 0.f)
 	{
-		return;
+		return false;
 	}
 
-	CurrentHealth -= FMath::Clamp(Amount, 0.f, CurrentHealth);
+	CurrentHealth -= FMath::Clamp(DamageInfo.DamageAmount, 0.f, CurrentHealth);
 	OnCharacterHealthChanged.Broadcast(CurrentHealth, GetMaxHealth());
 
 	if (CurrentHealth <= 0.f)
@@ -43,6 +43,7 @@ void UStatsComponent::ApplyDamage(float Amount)
 		bIsDead = true;
 		OnCharacterDeath.Broadcast(GetOwner());
 	}
+	return true;
 }
 
 float UStatsComponent::GetCurrentHealth() const

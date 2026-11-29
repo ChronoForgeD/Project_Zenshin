@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Interfaces/DamageInterface.h"
 #include "CharacterBase.generated.h"
 
 class UCharacterData;
@@ -12,7 +13,7 @@ class USpringArmComponent;
 class UCameraComponent;
 
 UCLASS()
-class PROJECT_ZENSHIN_API ACharacterBase : public ACharacter
+class PROJECT_ZENSHIN_API ACharacterBase : public ACharacter, public IDamageInterface
 {
 	GENERATED_BODY()
 
@@ -27,6 +28,8 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	
+	virtual bool ReceiveDamage_Implementation(const FDamageInfo& DamageInfo) override;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character|Data")
 	TObjectPtr<UCharacterData> CharacterData;

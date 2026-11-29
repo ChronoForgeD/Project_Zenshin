@@ -55,6 +55,12 @@ void ACharacterBase::BeginPlay()
 	
 }
 
+bool ACharacterBase::ReceiveDamage_Implementation(const FDamageInfo& DamageInfo)
+{
+	if (!StatsComponent) return false;
+	return StatsComponent->ApplyDamage(DamageInfo);
+}
+
 void ACharacterBase::OnSwappedIn_Implementation()
 {
 }
