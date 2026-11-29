@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "CharacterControllerBase.generated.h"
 
+class UPartyManagerComponent;
 struct FInputActionValue;
 class UInputMappingContext;
 class UInputAction;
@@ -14,11 +15,11 @@ UCLASS()
 class PROJECT_ZENSHIN_API ACharacterControllerBase : public APlayerController
 {
 	GENERATED_BODY()
-	
-	public:
+	ACharacterControllerBase();
 
-	protected:
-	
+public:
+
+protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 
@@ -27,13 +28,35 @@ class PROJECT_ZENSHIN_API ACharacterControllerBase : public APlayerController
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> MoveAction;
-	
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> LookAction;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> SwapAction1;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> SwapAction2;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> SwapAction3;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> SwapAction4;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UPartyManagerComponent> PartyManager;
+
 private:
 	void Move(const FInputActionValue& Value);
-	
+
 	void Look(const FInputActionValue& Value);
 	
+	void SwapToSlot0();
+	
+	void SwapToSlot1();
+	
+	void SwapToSlot2();
+	
+	void SwapToSlot3();
 };

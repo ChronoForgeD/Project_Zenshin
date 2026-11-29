@@ -5,7 +5,13 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Components/PartyManagerComponent.h"
 
+
+ACharacterControllerBase::ACharacterControllerBase()
+{
+	PartyManager = CreateDefaultSubobject<UPartyManagerComponent>(TEXT("PartyManager"));
+}
 
 void ACharacterControllerBase::BeginPlay()
 {
@@ -26,6 +32,10 @@ void ACharacterControllerBase::SetupInputComponent()
 	{
 		EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ACharacterControllerBase::Move);
 		EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &ACharacterControllerBase::Look);
+		EIC->BindAction(SwapAction1, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot0);
+		EIC->BindAction(SwapAction2, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot1);
+		EIC->BindAction(SwapAction3, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot2);
+		EIC->BindAction(SwapAction4, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot3);
 	}
 }
 
@@ -49,4 +59,24 @@ void ACharacterControllerBase::Look(const FInputActionValue& Value)
 	const FVector2D Input = Value.Get<FVector2D>();
 	AddYawInput(Input.X);
 	AddPitchInput(Input.Y);
+}
+
+void ACharacterControllerBase::SwapToSlot0()
+{
+	if (PartyManager) PartyManager->SwapTo(0);
+}
+
+void ACharacterControllerBase::SwapToSlot1()
+{
+	if (PartyManager) PartyManager->SwapTo(1);
+}
+
+void ACharacterControllerBase::SwapToSlot2()
+{
+	if (PartyManager) PartyManager->SwapTo(2);
+}
+
+void ACharacterControllerBase::SwapToSlot3()
+{
+	if (PartyManager) PartyManager->SwapTo(3);
 }

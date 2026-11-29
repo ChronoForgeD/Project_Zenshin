@@ -7,6 +7,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/StatsComponent.h"
 
 // Sets default values for this component's properties
 UPartyManagerComponent::UPartyManagerComponent()
@@ -20,22 +21,49 @@ UPartyManagerComponent::UPartyManagerComponent()
 
 bool UPartyManagerComponent::CanSwapTo(int32 Slot) const
 {
-	return true;
+	if (!PartyMembers.IsValidIndex(Slot) || Slot == ActiveIndex) return false;
+
+	const ACharacterBase* Target = PartyMembers[Slot];
+	if (!Target) return false;
+
+	const UStatsComponent* Stats = Target->GetStatsComponent();
+	if (!Stats || Stats->IsDead()) return false;
+	
+	return GetWorld()->GetTimeSeconds() - LastSwapTime >= SwapCooldown;
 }
 
 
 void UPartyManagerComponent::SwapTo(int32 Slot)
 {
+	if (!CanSwapTo(Slot) || !PartyMembers.IsValidIndex(ActiveIndex)) return; 
+	
+	ACharacterBase* OldCharacter = GetActiveCharacter();
+	ACharacterBase* NewCharacter = PartyMembers[Slot];
+	AController* Controller = Cast<AController>(GetOwner());
+	if (!OldCharacter || !NewCharacter || !Controller) return;
+	
+	const FTransform SavedTransform = OldCharacter->GetActorTransform();
+	const FRotator SavedRotation = Controller->GetControlRotation();
+	
+	SetCharacterActive(OldCharacter, false);
+	NewCharacter->SetActorTransform(SavedTransform, false, nullptr, ETeleportType::TeleportPhysics);
+	SetCharacterActive(NewCharacter, true);
+	Controller->Possess(NewCharacter);
+	Controller->SetControlRotation(SavedRotation);
+	ActiveIndex = Slot;
+	LastSwapTime = GetWorld()->GetTimeSeconds();
+	
+	
 }
 
 ACharacterBase* UPartyManagerComponent::GetActiveCharacter() const
 {
-	return nullptr;
+	return PartyMembers.IsValidIndex(ActiveIndex) ? PartyMembers[ActiveIndex] : nullptr;
 }
 
 int32 UPartyManagerComponent::GetActiveIndex() const
 {
-	return INDEX_NONE;
+	return ActiveIndex;
 }
 
 

@@ -19,7 +19,7 @@ class PROJECT_ZENSHIN_API UPartyManagerComponent : public UActorComponent
 public:
 	// Sets default values for this component's properties
 	UPartyManagerComponent();
-
+	
 	UFUNCTION(BlueprintPure, Category = "Party")
 	bool CanSwapTo(int32 Slot) const;
 
