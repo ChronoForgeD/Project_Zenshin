@@ -36,23 +36,7 @@ bool UPartyManagerComponent::CanSwapTo(int32 Slot) const
 void UPartyManagerComponent::SwapTo(int32 Slot)
 {
 	if (!CanSwapTo(Slot) || !PartyMembers.IsValidIndex(ActiveIndex)) return; 
-	
-	ACharacterBase* OldCharacter = GetActiveCharacter();
-	ACharacterBase* NewCharacter = PartyMembers[Slot];
-	AController* Controller = Cast<AController>(GetOwner());
-	if (!OldCharacter || !NewCharacter || !Controller) return;
-	
-	const FTransform SavedTransform = OldCharacter->GetActorTransform();
-	const FRotator SavedRotation = Controller->GetControlRotation();
-	
-	SetCharacterActive(OldCharacter, false);
-	NewCharacter->SetActorTransform(SavedTransform, false, nullptr, ETeleportType::TeleportPhysics);
-	SetCharacterActive(NewCharacter, true);
-	Controller->Possess(NewCharacter);
-	Controller->SetControlRotation(SavedRotation);
-	ActiveIndex = Slot;
-	LastSwapTime = GetWorld()->GetTimeSeconds();
-	
+	PerformSwap(Slot);
 	
 }
 
@@ -126,6 +110,11 @@ void UPartyManagerComponent::SpawnParty(const FTransform& SpawnTransform)
 
 		Character->SetCharacterData(Data);
 		Character->FinishSpawning(SpawnTransform);
+		UStatsComponent* Stats = Character->GetStatsComponent();
+		if (Stats)
+		{
+			Stats->OnCharacterDeath.AddDynamic(this, &UPartyManagerComponent::HandleCharacterDeath);
+		}
 		SetCharacterActive(Character, false);
 		PartyMembers.Add(Character);
 	}
@@ -139,5 +128,48 @@ void UPartyManagerComponent::SpawnParty(const FTransform& SpawnTransform)
 		{
 			Controller->Possess(PartyMembers[0]);
 		}
+	}
+}
+
+void UPartyManagerComponent::PerformSwap(int32 Slot)
+{
+	ACharacterBase* OldCharacter = GetActiveCharacter();
+	ACharacterBase* NewCharacter = PartyMembers[Slot];
+	AController* Controller = Cast<AController>(GetOwner());
+	if (!OldCharacter || !NewCharacter || !Controller) return;
+	
+	const FTransform SavedTransform = OldCharacter->GetActorTransform();
+	const FRotator SavedRotation = Controller->GetControlRotation();
+	
+	SetCharacterActive(OldCharacter, false);
+	NewCharacter->SetActorTransform(SavedTransform, false, nullptr, ETeleportType::TeleportPhysics);
+	SetCharacterActive(NewCharacter, true);
+	Controller->Possess(NewCharacter);
+	Controller->SetControlRotation(SavedRotation);
+	ActiveIndex = Slot;
+	LastSwapTime = GetWorld()->GetTimeSeconds();
+}
+
+void UPartyManagerComponent::HandleCharacterDeath(AActor* DeadActor)
+{
+	if (!DeadActor) return;
+	
+	SetCharacterActive(Cast<ACharacterBase>(DeadActor), false);
+	
+	if (GetActiveCharacter() == DeadActor)
+	{
+		// Try to swap to the next available character
+		for (int32 i = 0; i < PartyMembers.Num(); ++i)
+		{
+			UStatsComponent* Stats = PartyMembers[i] ? PartyMembers[i]->GetStatsComponent() : nullptr;
+			if (Stats && !Stats->IsDead())
+			{
+				PerformSwap(i);
+				return;
+			}
+		}
+		
+		// If no characters are available, handle game over logic here
+		UE_LOG(LogTemp, Warning, TEXT("All party members are dead! Game Over."));
 	}
 }

@@ -7,9 +7,8 @@
 #include "PartyManagerComponent.generated.h"
 
 class UCharacterData;
-class UCharacterMovementComponent;
 class ACharacterBase;
-class UPlayerStart;
+
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECT_ZENSHIN_API UPartyManagerComponent : public UActorComponent
@@ -39,6 +38,11 @@ protected:
 	void SetCharacterActive(ACharacterBase* Character, bool bInIsActive);
 
 	void SpawnParty(const FTransform& SpawnTransform);
+	
+	void PerformSwap(int32 Slot);
+	
+	UFUNCTION(BlueprintCallable, Category = "Party")
+	void HandleCharacterDeath(AActor* DeadCharacter);
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Party")
 	TArray<TObjectPtr<UCharacterData>> PartyLineup;
