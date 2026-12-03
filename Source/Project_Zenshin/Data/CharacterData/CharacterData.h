@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "GameplayTagContainer.h"
+#include "Data/Combat/CombatTypes.h"
 #include "CharacterData.generated.h"
 
 class ACharacterBase;
@@ -35,5 +36,8 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character")
 	TSubclassOf<ACharacterBase> CharacterClass;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat")
+	TArray<FComboAttack> ComboAttacks;
 	
 };

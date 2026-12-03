@@ -6,7 +6,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "Components/PartyManagerComponent.h"
-
+#include "Components/CombatComponent.h"
+#include "Characters/CharacterBase.h"
 
 ACharacterControllerBase::ACharacterControllerBase()
 {
@@ -36,6 +37,7 @@ void ACharacterControllerBase::SetupInputComponent()
 		EIC->BindAction(SwapAction2, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot1);
 		EIC->BindAction(SwapAction3, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot2);
 		EIC->BindAction(SwapAction4, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot3);
+		EIC->BindAction(AttackAction, ETriggerEvent::Started, this, &ACharacterControllerBase::Attack);
 	}
 }
 
@@ -79,4 +81,15 @@ void ACharacterControllerBase::SwapToSlot2()
 void ACharacterControllerBase::SwapToSlot3()
 {
 	if (PartyManager) PartyManager->SwapTo(3);
+}
+
+void ACharacterControllerBase::Attack()
+{
+	ACharacterBase* ControlledCharacter = Cast<ACharacterBase>(GetPawn());
+	if (!ControlledCharacter) return;
+
+	UCombatComponent* Combat = ControlledCharacter->GetCombatComponent();
+	if (!Combat) return;
+
+	Combat->RequestAttack();
 }

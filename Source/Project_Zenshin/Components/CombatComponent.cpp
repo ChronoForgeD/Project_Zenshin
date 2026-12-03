@@ -2,6 +2,8 @@
 
 
 #include "CombatComponent.h"
+#include "Characters/CharacterBase.h"
+#include "Data/CharacterData/CharacterData.h"
 
 
 // Sets default values for this component's properties
@@ -24,6 +26,28 @@ void UCombatComponent::BeginPlay()
 	
 }
 
+
+void UCombatComponent::InitializeCharacterData(UCharacterData* NewData)
+{
+	if (NewData == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: InitializeCharacterData got null data"), *GetName());
+		return;
+	}
+	CharacterData = NewData;
+}
+
+void UCombatComponent::RequestAttack()
+{
+	if (!CharacterData) { UE_LOG(LogTemp, Warning, TEXT("%s: RequestAttack called without valid character data"), *GetName()); return; }
+
+	if (!CharacterData->ComboAttacks.IsValidIndex(0) || !CharacterData->ComboAttacks[0].Montage) return;
+
+	ACharacter* Character = Cast<ACharacter>(GetOwner());
+	if (!Character) return;
+
+	Character->PlayAnimMontage(CharacterData->ComboAttacks[0].Montage);
+}
 
 // Called every frame
 void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType,

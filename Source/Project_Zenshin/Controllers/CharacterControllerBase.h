@@ -7,6 +7,7 @@
 #include "CharacterControllerBase.generated.h"
 
 class UPartyManagerComponent;
+class UCombatComponent;
 struct FInputActionValue;
 class UInputMappingContext;
 class UInputAction;
@@ -43,6 +44,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> SwapAction4;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> AttackAction;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UPartyManagerComponent> PartyManager;
@@ -59,4 +63,6 @@ private:
 	void SwapToSlot2();
 	
 	void SwapToSlot3();
+	
+	void Attack();
 };

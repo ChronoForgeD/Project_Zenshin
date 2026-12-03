@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "CombatComponent.generated.h"
 
+class UCharacterData;
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECT_ZENSHIN_API UCombatComponent : public UActorComponent
@@ -15,10 +16,19 @@ class PROJECT_ZENSHIN_API UCombatComponent : public UActorComponent
 public:
 	// Sets default values for this component's properties
 	UCombatComponent();
-
+	
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void InitializeCharacterData(UCharacterData* NewData);
+	
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void RequestAttack();
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat")
+	TObjectPtr<UCharacterData> CharacterData;
 
 public:
 	// Called every frame

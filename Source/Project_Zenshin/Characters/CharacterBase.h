@@ -11,6 +11,7 @@ class UCharacterData;
 class UStatsComponent;
 class USpringArmComponent;
 class UCameraComponent;
+class UCombatComponent;
 
 UCLASS()
 class PROJECT_ZENSHIN_API ACharacterBase : public ACharacter, public IDamageInterface
@@ -25,6 +26,7 @@ public:
 
 	UStatsComponent* GetStatsComponent() const { return StatsComponent; }
 	
+	UCombatComponent* GetCombatComponent() const { return CombatComponent; }
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -42,6 +44,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Camera")
 	TObjectPtr<UCameraComponent> CameraComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Combat")
+	TObjectPtr<UCombatComponent> CombatComponent;
 
 	UFUNCTION(BlueprintNativeEvent, Category = "Character")
 	void OnSwappedIn();

@@ -6,6 +6,7 @@
 #include "Components/StatsComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
+#include "Components/CombatComponent.h"
 
 // Sets default values
 ACharacterBase::ACharacterBase()
@@ -22,6 +23,7 @@ ACharacterBase::ACharacterBase()
 	CameraComponent->bUsePawnControlRotation = false;
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 500.f, 0.f);
+	CombatComponent = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
 }
 
 void ACharacterBase::SetCharacterData(UCharacterData* NewData)
@@ -51,7 +53,13 @@ void ACharacterBase::BeginPlay()
 		return;
 	}
 	
+	if (!CombatComponent)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: CombatComponent is null"), *GetNameSafe(this));
+		 return;
+	}
 	StatsComponent->InitializeCharacterData(CharacterData);
+	CombatComponent->InitializeCharacterData(CharacterData);
 	
 }
 
