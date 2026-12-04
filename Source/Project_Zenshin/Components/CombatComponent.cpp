@@ -4,12 +4,15 @@
 #include "CombatComponent.h"
 #include "Characters/CharacterBase.h"
 #include "Data/CharacterData/CharacterData.h"
-
+#include "Engine/OverlapResult.h"
+#include "Components/StatsComponent.h"
+#include "Data/Combat/DamageTypes.h"
+#include "Interfaces/DamageInterface.h"
 
 // Sets default values for this component's properties
 UCombatComponent::UCombatComponent()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
+	// Set this component to be initialized when the game starts and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = false;
 
@@ -49,12 +52,57 @@ void UCombatComponent::RequestAttack()
 	Character->PlayAnimMontage(CharacterData->ComboAttacks[0].Montage);
 }
 
-// Called every frame
-void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType,
-                                     FActorComponentTickFunction* ThisTickFunction)
+void UCombatComponent::PerformHitCheck()
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	AActor* Owner = GetOwner();
+	if (!Owner) { UE_LOG(LogTemp, Warning, TEXT("%s: PerformHitCheck called without valid owner"), *GetName()); return; }
 
-	// ...
+	if (!CharacterData || !CharacterData->ComboAttacks.IsValidIndex(ComboIndex)) return;
+	const FComboAttack& Attack = CharacterData->ComboAttacks[ComboIndex];
+
+	const FVector Forward = Owner->GetActorForwardVector();
+	const FVector Center = Owner->GetActorLocation() + Forward * Attack.ForwardOffset;
+	
+	const FCollisionShape SphereShape = FCollisionShape::MakeSphere(Attack.Radius);
+
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(Owner);
+
+	TArray<FOverlapResult> OverlapResults;
+	GetWorld()->OverlapMultiByChannel(
+		OverlapResults,
+		Center,
+		FQuat::Identity,
+		ECC_Pawn, // Target collision channel
+		SphereShape,
+		QueryParams
+	);
+	
+	TSet<AActor*> HitActors;
+	for (const FOverlapResult& Result : OverlapResults)
+	{
+		if (AActor* HitActor = Result.GetActor())
+		{
+			HitActors.Add(HitActor);
+		}
+	}
+	
+	const UStatsComponent* OwnerStats = Owner->FindComponentByClass<UStatsComponent>();
+	const float AttackStat = OwnerStats ? OwnerStats->GetAttack() : 0.f;
+	const float CosHalfArc = FMath::Cos(FMath::DegreesToRadians(Attack.ArcDegrees * 0.5f));
+	const FVector Origin = Owner->GetActorLocation();
+	
+	for (AActor* HitActor : HitActors)
+	{
+		const FVector ToTarget = (HitActor->GetActorLocation() - Origin).GetSafeNormal();
+		if (FVector::DotProduct(Forward, ToTarget) < CosHalfArc) continue;   // outside the cone
+
+		if (!HitActor->Implements<UDamageInterface>()) continue;              // can't be damaged
+
+		FDamageInfo Info;
+		Info.DamageAmount = AttackStat * Attack.DamageMultiplier;
+		Info.DamageCauser = Owner;
+		Info.Response = Attack.Response;
+		IDamageInterface::Execute_ReceiveDamage(HitActor, Info);
+	}
 }
-

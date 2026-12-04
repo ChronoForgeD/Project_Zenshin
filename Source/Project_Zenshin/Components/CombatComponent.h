@@ -23,15 +23,17 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void RequestAttack();
 	
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void PerformHitCheck();
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Combat")
 	TObjectPtr<UCharacterData> CharacterData;
-
-public:
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
-	                           FActorComponentTickFunction* ThisTickFunction) override;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
+	int32 ComboIndex = 0;
 };
+	
