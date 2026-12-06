@@ -8,6 +8,7 @@
 #include "Components/StatsComponent.h"
 #include "Data/Combat/DamageTypes.h"
 #include "Interfaces/DamageInterface.h"
+#include "Animation/AnimInstance.h"
 
 // Sets default values for this component's properties
 UCombatComponent::UCombatComponent()
@@ -26,7 +27,42 @@ void UCombatComponent::BeginPlay()
 	Super::BeginPlay();
 
 	// ...
-	
+}
+
+bool UCombatComponent::PlayComboAttack(int32 Index)
+{
+	if (!CharacterData)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: PlayComboAttack called without valid character data"), *GetName());
+		return false;
+	}
+
+	if (!CharacterData->ComboAttacks.IsValidIndex(Index) || !CharacterData->ComboAttacks[Index].Montage) return false;
+
+	ACharacter* Character = Cast<ACharacter>(GetOwner());
+
+	if (!Character) return false;
+
+	ComboIndex = Index;
+	bIsAttacking = true;
+	UAnimMontage* Montage = CharacterData->ComboAttacks[Index].Montage;
+	Character->PlayAnimMontage(Montage);
+	if (UAnimInstance* AnimInstance = Character->GetMesh()->GetAnimInstance())
+	{
+		FOnMontageEnded EndDelegate;
+		EndDelegate.BindUObject(this, &UCombatComponent::OnAttackMontageEnded);
+		AnimInstance->Montage_SetEndDelegate(EndDelegate, Montage);
+	}
+	return true;
+}
+
+void UCombatComponent::OnAttackMontageEnded(UAnimMontage* Montage, bool bInterrupted)
+{
+	if (CharacterData && CharacterData->ComboAttacks.IsValidIndex(ComboIndex)
+		&& CharacterData->ComboAttacks[ComboIndex].Montage == Montage)
+	{
+		ResetCombo();
+	}
 }
 
 
@@ -42,27 +78,35 @@ void UCombatComponent::InitializeCharacterData(UCharacterData* NewData)
 
 void UCombatComponent::RequestAttack()
 {
-	if (!CharacterData) { UE_LOG(LogTemp, Warning, TEXT("%s: RequestAttack called without valid character data"), *GetName()); return; }
+	if (bIsAttacking)
+	{
+		if (bComboWindowOpen)
+		{
+			bAttackQueued = true; // queue the next hit
+		}
+		return; // either way, don't start a new combo mid-attack
+	}
 
-	if (!CharacterData->ComboAttacks.IsValidIndex(0) || !CharacterData->ComboAttacks[0].Montage) return;
-
-	ACharacter* Character = Cast<ACharacter>(GetOwner());
-	if (!Character) return;
-
-	Character->PlayAnimMontage(CharacterData->ComboAttacks[0].Montage);
+	// Not attacking: start the combo from the first hit
+	ComboIndex = 0;
+	PlayComboAttack(ComboIndex);
 }
 
 void UCombatComponent::PerformHitCheck()
 {
 	AActor* Owner = GetOwner();
-	if (!Owner) { UE_LOG(LogTemp, Warning, TEXT("%s: PerformHitCheck called without valid owner"), *GetName()); return; }
+	if (!Owner)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("%s: PerformHitCheck called without valid owner"), *GetName());
+		return;
+	}
 
 	if (!CharacterData || !CharacterData->ComboAttacks.IsValidIndex(ComboIndex)) return;
 	const FComboAttack& Attack = CharacterData->ComboAttacks[ComboIndex];
 
 	const FVector Forward = Owner->GetActorForwardVector();
 	const FVector Center = Owner->GetActorLocation() + Forward * Attack.ForwardOffset;
-	
+
 	const FCollisionShape SphereShape = FCollisionShape::MakeSphere(Attack.Radius);
 
 	FCollisionQueryParams QueryParams;
@@ -77,7 +121,7 @@ void UCombatComponent::PerformHitCheck()
 		SphereShape,
 		QueryParams
 	);
-	
+
 	TSet<AActor*> HitActors;
 	for (const FOverlapResult& Result : OverlapResults)
 	{
@@ -86,18 +130,18 @@ void UCombatComponent::PerformHitCheck()
 			HitActors.Add(HitActor);
 		}
 	}
-	
+
 	const UStatsComponent* OwnerStats = Owner->FindComponentByClass<UStatsComponent>();
 	const float AttackStat = OwnerStats ? OwnerStats->GetAttack() : 0.f;
 	const float CosHalfArc = FMath::Cos(FMath::DegreesToRadians(Attack.ArcDegrees * 0.5f));
 	const FVector Origin = Owner->GetActorLocation();
-	
+
 	for (AActor* HitActor : HitActors)
 	{
 		const FVector ToTarget = (HitActor->GetActorLocation() - Origin).GetSafeNormal();
-		if (FVector::DotProduct(Forward, ToTarget) < CosHalfArc) continue;   // outside the cone
+		if (FVector::DotProduct(Forward, ToTarget) < CosHalfArc) continue; // outside the cone
 
-		if (!HitActor->Implements<UDamageInterface>()) continue;              // can't be damaged
+		if (!HitActor->Implements<UDamageInterface>()) continue; // can't be damaged
 
 		FDamageInfo Info;
 		Info.DamageAmount = AttackStat * Attack.DamageMultiplier;
@@ -105,4 +149,28 @@ void UCombatComponent::PerformHitCheck()
 		Info.Response = Attack.Response;
 		IDamageInterface::Execute_ReceiveDamage(HitActor, Info);
 	}
+}
+
+void UCombatComponent::OpenComboWindow()
+{
+	if (!bIsAttacking) return;
+	bComboWindowOpen = true;
+}
+
+void UCombatComponent::CloseComboWindow()
+{
+	bComboWindowOpen = false;
+	if (bAttackQueued)
+	{
+		bAttackQueued = false;
+		PlayComboAttack(ComboIndex + 1);
+	}
+}
+
+void UCombatComponent::ResetCombo()
+{
+	bIsAttacking = false;
+	bComboWindowOpen = false;
+	bAttackQueued = false;
+	ComboIndex = 0;
 }

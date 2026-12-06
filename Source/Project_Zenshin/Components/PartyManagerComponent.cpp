@@ -141,10 +141,12 @@ void UPartyManagerComponent::PerformSwap(int32 Slot)
 	const FTransform SavedTransform = OldCharacter->GetActorTransform();
 	const FRotator SavedRotation = Controller->GetControlRotation();
 	
+	OldCharacter->OnSwappedOut();
 	SetCharacterActive(OldCharacter, false);
 	NewCharacter->SetActorTransform(SavedTransform, false, nullptr, ETeleportType::TeleportPhysics);
 	SetCharacterActive(NewCharacter, true);
 	Controller->Possess(NewCharacter);
+	NewCharacter->OnSwappedIn();
 	Controller->SetControlRotation(SavedRotation);
 	ActiveIndex = Slot;
 	LastSwapTime = GetWorld()->GetTimeSeconds();

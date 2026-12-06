@@ -7,13 +7,15 @@ void UAnimNotify_AttackHit::Notify(USkeletalMeshComponent* MeshComp, UAnimSequen
                                    const FAnimNotifyEventReference& EventReference)
 {
 	Super::Notify(MeshComp, Animation, EventReference);
-	
-	USkeletalMeshComponent* SkeletalMeshComp = MeshComp;
-	if (!SkeletalMeshComp) return;
-	
-	UCombatComponent* CombatComp = SkeletalMeshComp->GetOwner()->FindComponentByClass<UCombatComponent>();
+
+	if (!MeshComp || !MeshComp->GetOwner()) return;
+
+	UWorld* World = MeshComp->GetWorld();
+	if (!World || !World->IsGameWorld()) return;   // skip the editor preview
+
+	UCombatComponent* CombatComp = MeshComp->GetOwner()->FindComponentByClass<UCombatComponent>();
 	if (!CombatComp) return;
-	
+
 	CombatComp->PerformHitCheck();
 	
 }

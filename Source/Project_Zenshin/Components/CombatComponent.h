@@ -7,6 +7,7 @@
 #include "CombatComponent.generated.h"
 
 class UCharacterData;
+class UAnimMontage;
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECT_ZENSHIN_API UCombatComponent : public UActorComponent
@@ -26,6 +27,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Combat")
 	void PerformHitCheck();
 	
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void OpenComboWindow();
+	
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void CloseComboWindow();
+	
+	UFUNCTION(BlueprintCallable, Category = "Combat")
+	void ResetCombo();
+	
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -35,5 +45,13 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Combat")
 	int32 ComboIndex = 0;
+	
+	bool PlayComboAttack(int32 Index);
+	
+	void OnAttackMontageEnded(UAnimMontage* Montage, bool bInterrupted);
+	
+	bool bIsAttacking = false;
+	bool bComboWindowOpen = false;
+	bool bAttackQueued = false;
 };
 	

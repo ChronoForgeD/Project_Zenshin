@@ -41,25 +41,14 @@ void ACharacterBase::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	if (!StatsComponent)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("%s: StatsComponent is null"), *GetNameSafe(this));
-		return;
-	}
-	
 	if (!CharacterData)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("%s: CharacterData is null"), *GetNameSafe(this));
 		return;
 	}
 	
-	if (!CombatComponent)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("%s: CombatComponent is null"), *GetNameSafe(this));
-		 return;
-	}
-	StatsComponent->InitializeCharacterData(CharacterData);
-	CombatComponent->InitializeCharacterData(CharacterData);
+	if (StatsComponent) StatsComponent->InitializeCharacterData(CharacterData);
+	if (CombatComponent) CombatComponent->InitializeCharacterData(CharacterData);
 	
 }
 
@@ -75,6 +64,12 @@ void ACharacterBase::OnSwappedIn_Implementation()
 
 void ACharacterBase::OnSwappedOut_Implementation()
 {
+	StopAnimMontage();
+	if (CombatComponent)
+	{
+		CombatComponent->ResetCombo();
+	}
+	
 }
 
 // Called every frame
