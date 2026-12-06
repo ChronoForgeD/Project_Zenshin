@@ -29,4 +29,7 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Damage")
 	EDamageResponse Response = EDamageResponse::HitReaction;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Damage")
+	float StaggerAmount = 0.f;
 };

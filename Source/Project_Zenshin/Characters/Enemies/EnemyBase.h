@@ -10,6 +10,7 @@
 
 class UCharacterData;
 class UStatsComponent;
+class UStaggerComponent;
 
 UCLASS()
 class PROJECT_ZENSHIN_API AEnemyBase : public ACharacter, public IDamageInterface
@@ -25,6 +26,9 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Character|Data")
 	TObjectPtr<UCharacterData> CharacterData;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Character|Stagger")
+	TObjectPtr<UStaggerComponent> StaggerComponent;
 
 protected:
 	// Called when the game starts or when spawned

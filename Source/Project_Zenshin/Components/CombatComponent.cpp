@@ -147,6 +147,7 @@ void UCombatComponent::PerformHitCheck()
 		Info.DamageAmount = AttackStat * Attack.DamageMultiplier;
 		Info.DamageCauser = Owner;
 		Info.Response = Attack.Response;
+		Info.StaggerAmount = Attack.StaggerValue;  
 		IDamageInterface::Execute_ReceiveDamage(HitActor, Info);
 	}
 }
