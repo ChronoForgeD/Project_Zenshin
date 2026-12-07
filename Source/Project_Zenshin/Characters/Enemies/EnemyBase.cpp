@@ -5,6 +5,7 @@
 #include "Components/StatsComponent.h"
 #include "Data/CharacterData/CharacterData.h"
 #include "Components/StaggerComponent.h"
+#include "Subsystems/CombatEventSubsystem.h"
 
 
 // Sets default values
@@ -40,18 +41,35 @@ void AEnemyBase::BeginPlay()
 
 bool AEnemyBase::ReceiveDamage_Implementation(const FDamageInfo& DamageInfo)
 {
+	const bool bWasStaggered = StaggerComponent && StaggerComponent->IsStaggered();
+	UWorld* World = GetWorld();
 	if (!StatsComponent) return false;
 	FDamageInfo ModifiedDamageInfo = DamageInfo;
+
 	if (StaggerComponent)
 	{
-		if (StaggerComponent->IsStaggered())
+		if (bWasStaggered)
 		{
 			ModifiedDamageInfo.DamageAmount *= StaggerComponent->GetStaggeredDamageMultiplier();
 		}
 		StaggerComponent->AddStagger(ModifiedDamageInfo.StaggerAmount);
 	}
-	
-	return StatsComponent->ApplyDamage(ModifiedDamageInfo);
+
+	const bool bApplied = StatsComponent->ApplyDamage(ModifiedDamageInfo);
+
+	// Chain trigger: a Stagger-response hit on an enemy that was ALREADY staggered
+	if (bApplied && bWasStaggered && DamageInfo.Response == EDamageResponse::Stagger)
+	{
+		if (World)
+		{
+			if (UCombatEventSubsystem* Events = World->GetSubsystem<UCombatEventSubsystem>())
+			{
+				Events->NotifyChainTrigger(this, DamageInfo.DamageCauser);
+			}
+		}
+	}
+
+	return bApplied;
 }
 
 void AEnemyBase::HandleDeath(AActor* DeadActor)
