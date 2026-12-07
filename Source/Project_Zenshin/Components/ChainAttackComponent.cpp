@@ -2,9 +2,12 @@
 
 
 #include "ChainAttackComponent.h"
+
+#include "Components/StaggerComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
 #include "Subsystems/CombatEventSubsystem.h"
+#include "Components/PartyManagerComponent.h"
 
 
 // Sets default values for this component's properties
@@ -31,6 +34,14 @@ void UChainAttackComponent::OpenChainWindow(AActor* Enemy)
 
 	bChainWindowOpen = true;
 	ChainTarget = Enemy;
+	
+	if (ChainTarget.IsValid())
+	{
+		if (UStaggerComponent* Stagger = ChainTarget->FindComponentByClass<UStaggerComponent>())
+		{
+			Stagger->PauseStaggerTimer();
+		}
+	}
 
 	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), ChainTimeDilation);
 
@@ -47,15 +58,33 @@ void UChainAttackComponent::CloseChainWindow()
 	UGameplayStatics::SetGlobalTimeDilation(GetWorld(), 1.f);
 
 	bChainWindowOpen = false;
-	ChainTarget.Reset();   // clear the weak pointer
+	if (ChainTarget.IsValid())
+	{
+		if (UStaggerComponent* Stagger = ChainTarget->FindComponentByClass<UStaggerComponent>())
+		{
+			Stagger->ResumeStaggerTimer();
+		}
+	}
+	ChainTarget.Reset();
 }
 
+
+void UChainAttackComponent::SelectChainMember(int32 Slot)
+{
+	if (!bChainWindowOpen || !PartyManager) return;
+
+	if (PartyManager->SwapTo(Slot, true))   // true = ignore the swap cooldown
+	{
+		CloseChainWindow();                  // piece d replaces this with "play the chain attack"
+	}
+}
 
 // Called when the game starts
 void UChainAttackComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
+	PartyManager = GetOwner() ? GetOwner()->FindComponentByClass<UPartyManagerComponent>() : nullptr;
 	UWorld* World = GetWorld();
 	if (!World) return;
 	

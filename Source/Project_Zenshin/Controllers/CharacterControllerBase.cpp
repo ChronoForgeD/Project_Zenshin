@@ -35,10 +35,10 @@ void ACharacterControllerBase::SetupInputComponent()
 	{
 		EIC->BindAction(MoveAction, ETriggerEvent::Triggered, this, &ACharacterControllerBase::Move);
 		EIC->BindAction(LookAction, ETriggerEvent::Triggered, this, &ACharacterControllerBase::Look);
-		EIC->BindAction(SwapAction1, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot0);
-		EIC->BindAction(SwapAction2, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot1);
-		EIC->BindAction(SwapAction3, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot2);
-		EIC->BindAction(SwapAction4, ETriggerEvent::Triggered, this, &ACharacterControllerBase::SwapToSlot3);
+		EIC->BindAction(SwapAction1, ETriggerEvent::Started, this, &ACharacterControllerBase::SwapToSlot0);
+		EIC->BindAction(SwapAction2, ETriggerEvent::Started, this, &ACharacterControllerBase::SwapToSlot1);
+		EIC->BindAction(SwapAction3, ETriggerEvent::Started, this, &ACharacterControllerBase::SwapToSlot2);
+		EIC->BindAction(SwapAction4, ETriggerEvent::Started, this, &ACharacterControllerBase::SwapToSlot3);
 		EIC->BindAction(AttackAction, ETriggerEvent::Started, this, &ACharacterControllerBase::Attack);
 	}
 }
@@ -67,22 +67,22 @@ void ACharacterControllerBase::Look(const FInputActionValue& Value)
 
 void ACharacterControllerBase::SwapToSlot0()
 {
-	if (PartyManager) PartyManager->SwapTo(0);
+	HandleSlotInput(0);
 }
 
 void ACharacterControllerBase::SwapToSlot1()
 {
-	if (PartyManager) PartyManager->SwapTo(1);
+	HandleSlotInput(1);
 }
 
 void ACharacterControllerBase::SwapToSlot2()
 {
-	if (PartyManager) PartyManager->SwapTo(2);
+	HandleSlotInput(2);
 }
 
 void ACharacterControllerBase::SwapToSlot3()
 {
-	if (PartyManager) PartyManager->SwapTo(3);
+	HandleSlotInput(3);
 }
 
 void ACharacterControllerBase::Attack()
@@ -94,4 +94,18 @@ void ACharacterControllerBase::Attack()
 	if (!Combat) return;
 
 	Combat->RequestAttack();
+}
+
+void ACharacterControllerBase::HandleSlotInput(int32 Slot)
+{
+	if (ChainAttackComponent && ChainAttackComponent->IsChainWindowOpen())
+	{
+		ChainAttackComponent->SelectChainMember(Slot);
+		return;
+	}
+	
+	if (PartyManager)
+	{
+		PartyManager->SwapTo(Slot);
+	}
 }

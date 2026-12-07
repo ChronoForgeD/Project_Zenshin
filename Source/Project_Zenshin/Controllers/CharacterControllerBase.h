@@ -69,4 +69,6 @@ private:
 	void SwapToSlot3();
 
 	void Attack();
+	
+	void HandleSlotInput(int32 Slot);
 };

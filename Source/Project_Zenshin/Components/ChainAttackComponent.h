@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "ChainAttackComponent.generated.h"
 
+class UPartyManagerComponent;
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECT_ZENSHIN_API UChainAttackComponent : public UActorComponent
@@ -24,6 +25,12 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void CloseChainWindow();
+	
+	UFUNCTION(BlueprintPure, Category = "Chain")
+	bool IsChainWindowOpen() const { return bChainWindowOpen; }
+	
+	UFUNCTION(BlueprintCallable, Category = "Chain")
+	void SelectChainMember(int32 Slot);
 
 protected:
 	// Called when the game starts
@@ -37,6 +44,9 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Chain")
 	bool bChainWindowOpen = false;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Party Manager")
+	TObjectPtr<UPartyManagerComponent> PartyManager;
 
 	TWeakObjectPtr<AActor> ChainTarget;   // the enemy; becomes null on its own if it dies
 	FTimerHandle ChainWindowTimer;

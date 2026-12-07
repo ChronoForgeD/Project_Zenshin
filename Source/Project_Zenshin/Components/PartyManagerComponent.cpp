@@ -19,7 +19,7 @@ UPartyManagerComponent::UPartyManagerComponent()
 	// ...
 }
 
-bool UPartyManagerComponent::CanSwapTo(int32 Slot) const
+bool UPartyManagerComponent::CanSwapTo(int32 Slot, bool bIgnoreCooldown) const
 {
 	if (!PartyMembers.IsValidIndex(Slot) || Slot == ActiveIndex) return false;
 
@@ -29,15 +29,16 @@ bool UPartyManagerComponent::CanSwapTo(int32 Slot) const
 	const UStatsComponent* Stats = Target->GetStatsComponent();
 	if (!Stats || Stats->IsDead()) return false;
 	
-	return GetWorld()->GetTimeSeconds() - LastSwapTime >= SwapCooldown;
+	return bIgnoreCooldown || GetWorld()->GetTimeSeconds() - LastSwapTime >= SwapCooldown;
 }
 
 
-void UPartyManagerComponent::SwapTo(int32 Slot)
+bool UPartyManagerComponent::SwapTo(int32 Slot, bool bIgnoreCooldown)
 {
-	if (!CanSwapTo(Slot) || !PartyMembers.IsValidIndex(ActiveIndex)) return; 
+	if (!CanSwapTo(Slot, bIgnoreCooldown) || !PartyMembers.IsValidIndex(ActiveIndex)) return false;
+
 	PerformSwap(Slot);
-	
+	return true;
 }
 
 ACharacterBase* UPartyManagerComponent::GetActiveCharacter() const

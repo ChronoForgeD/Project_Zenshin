@@ -63,6 +63,24 @@ float UStaggerComponent::GetStaggerPercent() const
 	return MaxStagger > 0.f ? CurrentStagger / MaxStagger : 0.f;
 }
 
+void UStaggerComponent::PauseStaggerTimer()
+{
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().PauseTimer(StaggerTimerHandle);
+		UE_LOG(LogTemp, Log, TEXT("Stagger PAUSED, %.2fs left"), GetWorld()->GetTimerManager().GetTimerRemaining(StaggerTimerHandle));
+	}
+}
+
+void UStaggerComponent::ResumeStaggerTimer()
+{
+	if (GetWorld())
+	{
+		GetWorld()->GetTimerManager().UnPauseTimer(StaggerTimerHandle);
+		UE_LOG(LogTemp, Log, TEXT("Stagger RESUMED, %.2fs left"), GetWorld()->GetTimerManager().GetTimerRemaining(StaggerTimerHandle));
+	}
+}
+
 // Called when the game starts
 void UStaggerComponent::BeginPlay()
 {

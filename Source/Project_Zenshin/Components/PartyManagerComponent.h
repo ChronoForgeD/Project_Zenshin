@@ -20,10 +20,10 @@ public:
 	UPartyManagerComponent();
 	
 	UFUNCTION(BlueprintPure, Category = "Party")
-	bool CanSwapTo(int32 Slot) const;
+	bool CanSwapTo(int32 Slot, bool bIgnoreCooldown = false) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Party")
-	void SwapTo(int32 Slot);
+	bool SwapTo(int32 Slot, bool bIgnoreCooldown = false);
 
 	UFUNCTION(BlueprintPure, Category = "Party")
 	ACharacterBase* GetActiveCharacter() const;
@@ -55,6 +55,8 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Party", meta = (ClampMin = "0"))
 	float SwapCooldown = 1.f;
+	
+	
 
 	float LastSwapTime = -1000.f;  // far in the past so the first swap is allowed
 

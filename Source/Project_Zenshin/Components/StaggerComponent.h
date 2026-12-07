@@ -45,6 +45,10 @@ public:
 	
 	UFUNCTION(BlueprintPure, Category = "Stagger")
 	float GetStaggeredDamageMultiplier() const { return StaggerDamageMultiplier; }
+	
+	void PauseStaggerTimer();    // GetWorld()->GetTimerManager().PauseTimer(StaggerTimerHandle);
+	
+	void ResumeStaggerTimer();   // ...UnPauseTimer(StaggerTimerHandle);
 
 protected:
 	// Called when the game starts
