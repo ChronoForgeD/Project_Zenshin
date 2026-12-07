@@ -6,7 +6,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "CombatEventSubsystem.generated.h"
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnChainTriggered, AActor*, Attacker, AActor*, Enemy);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnChainTriggered, AActor*, Enemy, AActor*, Attacker);
 
 /**
  * 
@@ -21,7 +21,7 @@ class PROJECT_ZENSHIN_API UCombatEventSubsystem : public UWorldSubsystem
 	UPROPERTY(BlueprintAssignable)
 	FOnChainTriggered OnChainTriggered;
 
-	void NotifyChainTrigger(AActor* Attacker, AActor* Enemy);
+	void NotifyChainTrigger(AActor* Enemy, AActor* Attacker);
 
 	protected:
 };

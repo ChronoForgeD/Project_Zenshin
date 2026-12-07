@@ -8,10 +8,12 @@
 #include "Components/PartyManagerComponent.h"
 #include "Components/CombatComponent.h"
 #include "Characters/CharacterBase.h"
+#include "Components/ChainAttackComponent.h"
 
 ACharacterControllerBase::ACharacterControllerBase()
 {
 	PartyManager = CreateDefaultSubobject<UPartyManagerComponent>(TEXT("PartyManager"));
+	ChainAttackComponent = CreateDefaultSubobject<UChainAttackComponent>(TEXT("ChainAttackComponent"));
 }
 
 void ACharacterControllerBase::BeginPlay()

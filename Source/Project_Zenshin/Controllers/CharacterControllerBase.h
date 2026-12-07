@@ -11,14 +11,15 @@ class UCombatComponent;
 struct FInputActionValue;
 class UInputMappingContext;
 class UInputAction;
+class UChainAttackComponent;
 
 UCLASS()
 class PROJECT_ZENSHIN_API ACharacterControllerBase : public APlayerController
 {
 	GENERATED_BODY()
-	ACharacterControllerBase();
 
 public:
+	ACharacterControllerBase();
 
 protected:
 	virtual void BeginPlay() override;
@@ -44,25 +45,28 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> SwapAction4;
-	
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
 	TObjectPtr<UInputAction> AttackAction;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Input")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
 	TObjectPtr<UPartyManagerComponent> PartyManager;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UChainAttackComponent> ChainAttackComponent;
 
 private:
 	void Move(const FInputActionValue& Value);
 
 	void Look(const FInputActionValue& Value);
-	
+
 	void SwapToSlot0();
-	
+
 	void SwapToSlot1();
-	
+
 	void SwapToSlot2();
-	
+
 	void SwapToSlot3();
-	
+
 	void Attack();
 };

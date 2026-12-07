@@ -3,10 +3,10 @@
 
 #include "CombatEventSubsystem.h"
 
-void UCombatEventSubsystem::NotifyChainTrigger(AActor* Attacker, AActor* Enemy)
+void UCombatEventSubsystem::NotifyChainTrigger(AActor* Enemy, AActor* Attacker)
 {
 	//UE_LOG for testing
 	UE_LOG(LogTemp, Log, TEXT("Chain Triggered"));
 	
-	OnChainTriggered.Broadcast(Attacker, Enemy);
+	OnChainTriggered.Broadcast(Enemy, Attacker);
 }
